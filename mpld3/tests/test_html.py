@@ -34,3 +34,12 @@ def test_no_scripts_added():
 
     assert urls.D3_URL[:-3] not in html
     assert urls.MPLD3_URL[:-3] not in html
+
+
+def test_script_tag_in_title_is_escaped():
+    fig, ax = plt.subplots()
+    ax.plot([1, 2], [3, 4])
+    ax.set_title("</script><script>alert(1)</script>")
+    html = fig_to_html(fig)
+    assert "</script><script>alert(1)" not in html
+    assert "\\u003c/script\\u003e" in html
