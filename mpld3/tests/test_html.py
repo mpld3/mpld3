@@ -34,3 +34,19 @@ def test_no_scripts_added():
 
     assert urls.D3_URL[:-3] not in html
     assert urls.MPLD3_URL[:-3] not in html
+
+
+def test_numpy_encoder():
+    import json
+
+    import numpy as np
+
+    from .._display import NumpyEncoder
+
+    assert json.loads(json.dumps(np.array(["a", "b"]),
+                                 cls=NumpyEncoder)) == ["a", "b"]
+    assert json.loads(json.dumps(np.array([1, 2]),
+                                 cls=NumpyEncoder)) == [1, 2]
+    assert json.loads(json.dumps(np.int64(3), cls=NumpyEncoder)) == 3
+    assert sorted(json.loads(json.dumps({1, 2},
+                                        cls=NumpyEncoder))) == [1, 2]
