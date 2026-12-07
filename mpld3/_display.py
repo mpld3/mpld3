@@ -143,6 +143,21 @@ class NumpyEncoder(json.JSONEncoder):
         return json.JSONEncoder.default(self, obj)
 
 
+def escape_json(obj):
+    """JSON that is safe to embed inside an HTML <script> element.
+
+    A figure title or label containing "</script>" would otherwise end
+    the script element early and break (or inject into) the page. The
+    unicode escapes are valid JSON and decode to the original text.
+    """
+    return (json.dumps(obj, cls=NumpyEncoder)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029"))
+
+
 def fig_to_dict(fig, **kwargs):
     """Output json-serializable dictionary representation of the figure
 
@@ -258,7 +273,7 @@ def fig_to_html(fig, d3_url=None, mpld3_url=None, no_extras=False,
     return template.render(figid=json.dumps(figid),
                            d3_url=d3_url,
                            mpld3_url=mpld3_url,
-                           figure_json=json.dumps(figure_json, cls=NumpyEncoder),
+                           figure_json=escape_json(figure_json),
                            extra_css=extra_css,
                            extra_js=extra_js,
                            include_libraries=include_libraries)
