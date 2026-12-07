@@ -5,8 +5,11 @@ import sys
 import threading
 import webbrowser
 import socket
-import itertools
 import random
+try:
+    from urllib.parse import urlsplit
+except ImportError:
+    from urlparse import urlsplit
 
 IPYTHON_WARNING = """
 Note: if you're in the IPython notebook, mpld3.show() is not the best command
@@ -31,7 +34,8 @@ def generate_handler(html, files=None):
     class MyHandler(server.BaseHTTPRequestHandler):
         def do_GET(self):
             """Respond to a GET request."""
-            if self.path == '/':
+            path = urlsplit(self.path).path
+            if path == '/':
                 self.send_response(200)
                 self.send_header("Content-type", "text/html")
                 self.end_headers()
@@ -40,15 +44,15 @@ def generate_handler(html, files=None):
                                  "</head><body>\n".encode())
                 self.wfile.write(html.encode())
                 self.wfile.write("</body></html>".encode())
-            elif self.path in files:
-                content_type, content = files[self.path]
+            elif path in files:
+                content_type, content = files[path]
                 self.send_response(200)
                 self.send_header("Content-type", content_type)
                 self.end_headers()
-                try:
-                    self.wfile.write(content.encode())
-                except UnicodeDecodeError: 
+                if isinstance(content, bytes):
                     self.wfile.write(content)
+                else:
+                    self.wfile.write(content.encode())
             else:
                 self.send_error(404)
 
@@ -57,15 +61,21 @@ def generate_handler(html, files=None):
 
 def find_open_port(ip, port, n=50):
     """Find an open port near the specified port"""
-    ports = itertools.chain((port + i for i in range(n)),
-                            (port + random.randint(-2 * n, 2 * n)))
+    if n <= 0:
+        raise ValueError("n must be positive")
+    candidates = [port + i for i in range(n)
+                  if 1 <= port + i <= 65535]
+    if candidates:
+        low = max(1, port - 2 * n)
+        high = min(65535, port + 2 * n)
+        candidates.append(random.randint(low, high))
 
-    for port in ports:
+    for candidate in candidates:
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        result = s.connect_ex((ip, port))
+        result = s.connect_ex((ip, candidate))
         s.close()
         if result != 0:
-            return port
+            return candidate
     raise ValueError("no open ports found")
 
 
