@@ -58,7 +58,7 @@ class MPLD3Renderer(Renderer):
         # Check if any column of the data exists elsewhere
         # If so, we'll use that dataset rather than duplicating it.
         data = np.asarray(data)
-        if data.ndim != 2 and data.shape[1] != 2:
+        if data.ndim != 2 or data.shape[1] != 2:
             raise ValueError("Data is expected to be of size [N, 2]")
 
         for (i, d) in enumerate(self.datasets):
@@ -256,6 +256,7 @@ class MPLD3Renderer(Renderer):
 TEXT_VA_DICT = {'bottom': 'auto',
                 'baseline': 'auto',
                 'center': 'central',
+                'center_baseline': 'central',
                 'top': 'hanging'}
 TEXT_HA_DICT = {'left': 'start',
                 'center': 'middle',

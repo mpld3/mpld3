@@ -2,7 +2,7 @@
 Test creation of a figure
 """
 import matplotlib.pyplot as plt
-from .. import fig_to_dict
+from .. import fig_to_dict, fig_to_html
 from numpy.testing import assert_equal
 
 
@@ -55,3 +55,24 @@ def test_axes():
     assert_equal(axrep['zoomable'], True)
 
     assert_equal(axrep['bbox'], bbox)
+
+
+def test_text_center_baseline():
+    fig, ax = plt.subplots()
+    ax.text(0.5, 0.5, "hi", va="center_baseline")
+    html = fig_to_html(fig)
+    assert "hi" in html
+
+
+def test_add_data_shape_validation():
+    import numpy as np
+    import pytest
+
+    from ..mpld3renderer import MPLD3Renderer
+
+    renderer = MPLD3Renderer()
+    renderer.datasets = []
+    with pytest.raises(ValueError):
+        renderer.add_data(np.zeros(3))
+    with pytest.raises(ValueError):
+        renderer.add_data(np.zeros((3, 3)))
