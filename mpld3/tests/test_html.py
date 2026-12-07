@@ -43,3 +43,19 @@ def test_script_tag_in_title_is_escaped():
     html = fig_to_html(fig)
     assert "</script><script>alert(1)" not in html
     assert "\\u003c/script\\u003e" in html
+
+
+def test_numpy_encoder():
+    import json
+
+    import numpy as np
+
+    from .._display import NumpyEncoder
+
+    assert json.loads(json.dumps(np.array(["a", "b"]),
+                                 cls=NumpyEncoder)) == ["a", "b"]
+    assert json.loads(json.dumps(np.array([1, 2]),
+                                 cls=NumpyEncoder)) == [1, 2]
+    assert json.loads(json.dumps(np.int64(3), cls=NumpyEncoder)) == 3
+    assert sorted(json.loads(json.dumps({1, 2},
+                                        cls=NumpyEncoder))) == [1, 2]

@@ -805,7 +805,7 @@ class PointClickableHTMLTooltip(PluginBase):
         self.hoffset = hoffset
         self.css_ = css or ""
         if targets is not None:
-            styled_targets = map(lambda x: self.css_ + x, targets)
+            styled_targets = [self.css_ + x for x in targets]
         else:
             styled_targets = None
 

@@ -27,3 +27,14 @@ def test_plugins():
         html = fig_to_html(fig, template_type=template_type)
         assert plug.JAVASCRIPT in html
         assert plug.css_ in html
+
+
+def test_point_clickable_html_tooltip():
+    fig, ax = plt.subplots()
+    points = ax.scatter([0, 1], [0, 1])
+    tooltip = plugins.PointClickableHTMLTooltip(
+        points, labels=["a", "b"], targets=["<p>a</p>", "<p>b</p>"])
+    plugins.connect(fig, tooltip)
+    html = fig_to_html(fig)
+    assert "<p>a</p>" in html
+    assert "<p>b</p>" in html
