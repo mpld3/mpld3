@@ -341,7 +341,9 @@ class PointHTMLTooltip(PluginBase):
                 .style("left",d3.event.pageX + this.props.hoffset + "px");
             }.bind(this))
             .on("mousedown.callout", function(d, i){
-                window.open(targets[i],"_blank");
+                if (targets && targets[i] != null) {
+                    window.open(targets[i],"_blank");
+                }
             })
             .on("mouseout", function(d, i){
                 tooltip.style("visibility", "hidden");
