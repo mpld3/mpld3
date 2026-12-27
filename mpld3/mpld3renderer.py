@@ -12,6 +12,7 @@ import jinja2
 import itertools
 
 import numpy as np
+from matplotlib.quiver import Quiver
 
 from .mplexporter.utils import export_color
 from .mplexporter.exporter import Exporter
@@ -222,6 +223,10 @@ class MPLD3Renderer(Renderer):
                           zorder=styles['zorder'])
 
             pathsdict = self.add_data(offsets, "offsets")
+            if isinstance(mplobj, Quiver) and path_coordinates == "display":
+                # Quiver paths are relative to their offsets. SVG display y
+                # increases downwards, while Matplotlib display y increases up.
+                paths = ((v * [1, -1], p) for v, p in paths)
             pathsdict['paths'] = [(v.tolist(), p) for (v, p) in paths]
             pathsdict['pathtransforms'] = [(t[0, :2].tolist()
                                             + t[1, :2].tolist()

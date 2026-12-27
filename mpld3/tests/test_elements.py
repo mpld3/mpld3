@@ -76,6 +76,27 @@ def test_scatter():
                  [[7.607257743127308, 0.0, 0.0, 7.607257743127308, 0.0, 0.0]])
 
 
+def test_quiver_directions():
+    fig, ax = plt.subplots()
+    try:
+        ax.quiver([1, 2, 3], [4, 5, 6], [0, 0, 1], [1, -1, 0], scale=4)
+        rep = fig_to_dict(fig)
+    finally:
+        plt.close(fig)
+
+    arrows = rep['axes'][0]['collections'][0]
+    assert_equal(arrows['pathcoordinates'], 'display')
+    assert_equal(arrows['offsetcoordinates'], 'data')
+    assert_equal(rep['data'][arrows['offsets']], [[1, 4], [2, 5], [3, 6]])
+
+    # The tip is the vertex farthest from the tail. SVG y increases down.
+    tips = [vertices[np.argmax(np.linalg.norm(vertices, axis=1))]
+            for vertices, codes in arrows['paths']]
+    assert tips[0][1] < 0
+    assert tips[1][1] > 0
+    assert tips[2][0] > 0
+
+
 def test_patch():
     fig, ax = plt.subplots()
     ax.add_patch(plt.Rectangle((0, 0), 1, 2, alpha=0.2, linewidth=2,
